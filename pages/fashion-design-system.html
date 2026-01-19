@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Croqui de Moda</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #fafaf8;
+            --bg-secondary: #ffffff;
+            --accent-gold: #c9a961;
+            --accent-rose: #d4a59a;
+            --text-primary: #2c2c2c;
+            --text-secondary: #666666;
+            --border-color: #e8e5df;
+            --shadow-soft: 0 4px 24px rgba(0, 0, 0, 0.06);
+            --shadow-medium: 0 8px 32px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, #f5f3ee 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .header h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 56px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .header .subtitle {
+            font-size: 14px;
+            letter-spacing: 4px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-weight: 300;
+        }
+
+        /* Workflow Steps */
+        .workflow {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            margin-bottom: 60px;
+            flex-wrap: wrap;
+            animation: fadeIn 1s ease 0.3s backwards;
+        }
+
+        .workflow-step {
+            position: relative;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .workflow-step:hover {
+            transform: translateY(-8px);
+        }
+
+        .workflow-step.active .step-circle {
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-rose));
+            box-shadow: 0 8px 32px rgba(201, 169, 97, 0.4);
+            transform: scale(1.1);
+        }
+
+        .step-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .step-number {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--accent-gold);
+            margin-bottom: 4px;
+        }
+
+        .step-label {
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+
+        .workflow-step.active .step-number,
+        .workflow-step.active .step-label {
+            color: white;
+        }
+
+        .workflow-arrow {
+            font-size: 24px;
+            color: var(--accent-gold);
+            opacity: 0.4;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 40px;
+            animation: fadeIn 1s ease 0.6s backwards;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: var(--shadow-soft);
+            height: fit-content;
+        }
+
+        .sidebar h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 28px;
+            font-weight: 400;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+        }
+
+        .garment-category {
+            margin-bottom: 32px;
+        }
+
+        .category-title {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            padding-left: 4px;
+        }
+
+        .garment-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .garment-option {
+            background: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .garment-option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(201, 169, 97, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .garment-option:hover::before {
+            left: 100%;
+        }
+
+        .garment-option:hover {
+            border-color: var(--accent-gold);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .garment-option.selected {
+            background: linear-gradient(135deg, rgba(201, 169, 97, 0.1), rgba(212, 165, 154, 0.1));
+            border-color: var(--accent-gold);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .garment-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .garment-name {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        /* Canvas Area */
+        .canvas-area {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: var(--shadow-medium);
+            min-height: 700px;
+            position: relative;
+        }
+
+        .canvas-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .canvas-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 32px;
+            font-weight: 400;
+            color: var(--text-primary);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-rose));
+            color: white;
+            box-shadow: 0 4px 16px rgba(201, 169, 97, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 24px rgba(201, 169, 97, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-gold);
+            background: white;
+        }
+
+        /* Sketch Display */
+        .sketch-display {
+            background: #fdfcfa;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 40px;
+            min-height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sketch-display::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                linear-gradient(to right, var(--border-color) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--border-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .placeholder {
+            text-align: center;
+            color: var(--text-secondary);
+            z-index: 1;
+        }
+
+        .placeholder-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .placeholder-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 20px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        /* Technical Sketch Container */
+        .technical-sketch {
+            display: none;
+            width: 100%;
+            height: 100%;
+            animation: fadeInScale 0.6s ease;
+        }
+
+        .technical-sketch.active {
+            display: block;
+        }
+
+        .sketch-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 32px;
+            align-items: start;
+            height: 100%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .sketch-view {
+            text-align: center;
+        }
+
+        .sketch-view-title {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .sketch-svg {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        /* Specifications Panel */
+        .specs-panel {
+            margin-top: 32px;
+            padding: 24px;
+            background: var(--bg-primary);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .specs-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 20px;
+            font-weight: 400;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .spec-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .spec-label {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .spec-value {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            padding: 8px 12px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .sketch-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 36px;
+            }
+
+            .workflow {
+                gap: 20px;
+            }
+
+            .step-circle {
+                width: 80px;
+                height: 80px;
+            }
+
+            .workflow-arrow {
+                display: none;
+            }
+
+            .garment-options {
+                grid-template-columns: 1fr;
+            }
+
+            .specs-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--accent-gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 18px;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Atelier Design</h1>
+            <p class="subtitle">Sistema de Croqui Profissional</p>
+        </div>
+
+        <!-- Workflow Steps -->
+        <div class="workflow">
+            <div class="workflow-step active" data-step="criacao">
+                <div class="step-circle">
+                    <div class="step-number">01</div>
+                    <div class="step-label">Criação</div>
+                </div>
+            </div>
+            <div class="workflow-arrow">→</div>
+            <div class="workflow-step" data-step="engenharia">
+                <div class="step-circle">
+                    <div class="step-number">02</div>
+                    <div class="step-label">Engenharia</div>
+                </div>
+            </div>
+            <div class="workflow-arrow">→</div>
+            <div class="workflow-step" data-step="producao">
+                <div class="step-circle">
+                    <div class="step-number">03</div>
+                    <div class="step-label">Produção</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <h2>Biblioteca de Peças</h2>
+
+                <div class="garment-category">
+                    <div class="category-title">Vestidos</div>
+                    <div class="garment-options">
+                        <div class="garment-option" data-garment="vestido-tubinho">
+                            <div class="garment-icon">👗</div>
+                            <div class="garment-name">Tubinho</div>
+                        </div>
+                        <div class="garment-option" data-garment="vestido-evasê">
+                            <div class="garment-icon">👗</div>
+                            <div class="garment-name">Evasê</div>
+                        </div>
+                        <div class="garment-option" data-garment="vestido-midi">
+                            <div class="garment-icon">👗</div>
+                            <div class="garment-name">Midi</div>
+                        </div>
+                        <div class="garment-option" data-garment="vestido-longo">
+                            <div class="garment-icon">👗</div>
+                            <div class="garment-name">Longo</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="garment-category">
+                    <div class="category-title">Blusas</div>
+                    <div class="garment-options">
+                        <div class="garment-option" data-garment="blusa-basica">
+                            <div class="garment-icon">👚</div>
+                            <div class="garment-name">Básica</div>
+                        </div>
+                        <div class="garment-option" data-garment="blusa-manga-bufante">
+                            <div class="garment-icon">👚</div>
+                            <div class="garment-name">Manga Bufante</div>
+                        </div>
+                        <div class="garment-option" data-garment="blusa-cropped">
+                            <div class="garment-icon">👚</div>
+                            <div class="garment-name">Cropped</div>
+                        </div>
+                        <div class="garment-option" data-garment="blusa-camisa">
+                            <div class="garment-icon">👔</div>
+                            <div class="garment-name">Camisa</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="garment-category">
+                    <div class="category-title">Saias</div>
+                    <div class="garment-options">
+                        <div class="garment-option" data-garment="saia-lapis">
+                            <div class="garment-icon">🩱</div>
+                            <div class="garment-name">Lápis</div>
+                        </div>
+                        <div class="garment-option" data-garment="saia-godê">
+                            <div class="garment-icon">🩱</div>
+                            <div class="garment-name">Godê</div>
+                        </div>
+                        <div class="garment-option" data-garment="saia-plissada">
+                            <div class="garment-icon">🩱</div>
+                            <div class="garment-name">Plissada</div>
+                        </div>
+                        <div class="garment-option" data-garment="saia-evasê">
+                            <div class="garment-icon">🩱</div>
+                            <div class="garment-name">Evasê</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="garment-category">
+                    <div class="category-title">Calças</div>
+                    <div class="garment-options">
+                        <div class="garment-option" data-garment="calca-alfaiataria">
+                            <div class="garment-icon">👖</div>
+                            <div class="garment-name">Alfaiataria</div>
+                        </div>
+                        <div class="garment-option" data-garment="calca-skinny">
+                            <div class="garment-icon">👖</div>
+                            <div class="garment-name">Skinny</div>
+                        </div>
+                        <div class="garment-option" data-garment="calca-pantalona">
+                            <div class="garment-icon">👖</div>
+                            <div class="garment-name">Pantalona</div>
+                        </div>
+                        <div class="garment-option" data-garment="calca-cargo">
+                            <div class="garment-icon">👖</div>
+                            <div class="garment-name">Cargo</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Canvas Area -->
+            <div class="canvas-area">
+                <div class="canvas-header">
+                    <h3 class="canvas-title" id="canvasTitle">Selecione uma Peça</h3>
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" id="btnReset">Limpar</button>
+                        <button class="btn btn-primary" id="btnGenerate">Gerar Croqui Técnico</button>
+                        <button class="btn btn-primary" id="btnExport" style="display: none;">Exportar</button>
+                    </div>
+                </div>
+
+                <div class="sketch-display">
+                    <div class="placeholder" id="placeholder">
+                        <div class="placeholder-icon">✏️</div>
+                        <p class="placeholder-text">Selecione uma peça da biblioteca para começar</p>
+                    </div>
+
+                    <div class="loading" id="loading">
+                        <div class="loading-spinner"></div>
+                        <p class="loading-text">Gerando croqui técnico...</p>
+                    </div>
+
+                    <div class="technical-sketch" id="technicalSketch">
+                        <div class="sketch-grid" id="sketchGrid">
+                            <!-- Will be populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="specs-panel" id="specsPanel" style="display: none;">
+                    <h4 class="specs-title">Especificações Técnicas</h4>
+                    <div class="specs-grid" id="specsGrid">
+                        <!-- Will be populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Garment templates with SVG paths
+        const garmentTemplates = {
+            'vestido-tubinho': {
+                name: 'Vestido Tubinho',
+                specs: {
+                    comprimento: 'Acima do joelho',
+                    tipo: 'Tubinho',
+                    tecido: 'Malha estruturada',
+                    decote: 'Redondo',
+                    manga: 'Sem manga',
+                    fechamento: 'Zíper costas'
+                },
+                svg: {
+                    front: `<svg viewBox="0 0 200 300" width="180" height="270">
+                        <path d="M60,50 L60,70 L50,80 L50,250 L150,250 L150,80 L140,70 L140,50" 
+                              fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <circle cx="60" cy="45" r="5" fill="none" stroke="#2c2c2c" stroke-width="1"/>
+                        <circle cx="140" cy="45" r="5" fill="none" stroke="#2c2c2c" stroke-width="1"/>
+                        <ellipse cx="100" cy="30" rx="25" ry="35" fill="none" stroke="#2c2c2c" stroke-width="1"/>
+                        <path d="M75,60 Q75,50 100,50 Q125,50 125,60" fill="none" stroke="#2c2c2c" stroke-width="1" stroke-dasharray="2,2"/>
+                        <line x1="100" y1="80" x2="100" y2="250" stroke="#c9a961" stroke-width="0.5" stroke-dasharray="3,3"/>
+                        <text x="100" y="280" font-size="10" text-anchor="middle" fill="#666">FRENTE</text>
+                    </svg>`,
+                    back: `<svg viewBox="0 0 200 300" width="180" height="270">
+                        <path d="M60,50 L60,70 L50,80 L50,250 L150,250 L150,80 L140,70 L140,50" 
+                              fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <circle cx="60" cy="45" r="5" fill="none" stroke="#2c2c2c" stroke-width="1"/>
+                        <circle cx="140" cy="45" r="5" fill="none" stroke="#2c2c2c" stroke-width="1"/>
+                        <ellipse cx="100" cy="30" rx="25" ry="35" fill="none" stroke="#2c2c2c" stroke-width="1"/>
+                        <line x1="100" y1="70" x2="100" y2="240" stroke="#d4a59a" stroke-width="2"/>
+                        <line x1="100" y1="80" x2="100" y2="250" stroke="#c9a961" stroke-width="0.5" stroke-dasharray="3,3"/>
+                        <text x="100" y="280" font-size="10" text-anchor="middle" fill="#666">COSTAS</text>
+                    </svg>`,
+                    flat: `<svg viewBox="0 0 300 300" width="180" height="180">
+                        <rect x="75" y="60" width="150" height="190" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <path d="M75,60 L50,80 L50,250 L75,250" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <path d="M225,60 L250,80 L250,250 L225,250" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <circle cx="50" cy="65" r="4" fill="none" stroke="#2c2c2c" stroke-width="1"/>
+                        <circle cx="250" cy="65" r="4" fill="none" stroke="#2c2c2c" stroke-width="1"/>
+                        <line x1="40" y1="80" x2="260" y2="80" stroke="#c9a961" stroke-width="0.5" stroke-dasharray="2,2"/>
+                        <text x="30" y="85" font-size="8" fill="#666">A</text>
+                        <line x1="40" y1="250" x2="260" y2="250" stroke="#c9a961" stroke-width="0.5" stroke-dasharray="2,2"/>
+                        <text x="30" y="255" font-size="8" fill="#666">B</text>
+                        <text x="150" y="280" font-size="10" text-anchor="middle" fill="#666">MOLDE PLANO</text>
+                    </svg>`
+                }
+            },
+            'vestido-evasê': {
+                name: 'Vestido Evasê',
+                specs: {
+                    comprimento: 'Midi',
+                    tipo: 'Evasê',
+                    tecido: 'Crepe',
+                    decote: 'V',
+                    manga: 'Curta',
+                    fechamento: 'Zíper lateral'
+                },
+                svg: {
+                    front: `<svg viewBox="0 0 200 300" width="180" height="270">
+                        <path d="M60,50 L60,70 L50,80 L50,150 L30,270 L170,270 L150,150 L150,80 L140,70 L140,50" 
+                              fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <path d="M60,70 L45,80 L45,95 L60,85" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <path d="M140,70 L155,80 L155,95 L140,85" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <ellipse cx="100" cy="30" rx="25" ry="35" fill="none" stroke="#2c2c2c" stroke-width="1"/>
+                        <path d="M75,60 L100,40 L125,60" fill="none" stroke="#2c2c2c" stroke-width="1" stroke-dasharray="2,2"/>
+                        <line x1="100" y1="80" x2="100" y2="270" stroke="#c9a961" stroke-width="0.5" stroke-dasharray="3,3"/>
+                        <text x="100" y="290" font-size="10" text-anchor="middle" fill="#666">FRENTE</text>
+                    </svg>`,
+                    back: `<svg viewBox="0 0 200 300" width="180" height="270">
+                        <path d="M60,50 L60,70 L50,80 L50,150 L30,270 L170,270 L150,150 L150,80 L140,70 L140,50" 
+                              fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <path d="M60,70 L45,80 L45,95 L60,85" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <path d="M140,70 L155,80 L155,95 L140,85" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <ellipse cx="100" cy="30" rx="25" ry="35" fill="none" stroke="#2c2c2c" stroke-width="1"/>
+                        <line x1="100" y1="70" x2="100" y2="230" stroke="#d4a59a" stroke-width="2"/>
+                        <line x1="100" y1="80" x2="100" y2="270" stroke="#c9a961" stroke-width="0.5" stroke-dasharray="3,3"/>
+                        <text x="100" y="290" font-size="10" text-anchor="middle" fill="#666">COSTAS</text>
+                    </svg>`,
+                    flat: `<svg viewBox="0 0 300 300" width="180" height="180">
+                        <path d="M100,60 L75,80 L50,150 L30,270 L270,270 L250,150 L225,80 L200,60 Z" 
+                              fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <path d="M100,60 L80,80 L80,95" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <path d="M200,60 L220,80 L220,95" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <line x1="30" y1="270" x2="270" y2="270" stroke="#c9a961" stroke-width="0.5" stroke-dasharray="2,2"/>
+                        <text x="20" y="275" font-size="8" fill="#666">BARRA</text>
+                        <text x="150" y="290" font-size="10" text-anchor="middle" fill="#666">MOLDE PLANO</text>
+                    </svg>`
+                }
+            },
+            'blusa-basica': {
+                name: 'Blusa Básica',
+                specs: {
+                    comprimento: 'Cintura',
+                    tipo: 'Básica',
+                    tecido: 'Malha jersey',
+                    decote: 'Redondo',
+                    manga: 'Curta',
+                    fechamento: 'Sem fechamento'
+                },
+                svg: {
+                    front: `<svg viewBox="0 0 200 300" width="180" height="270">
+                        <path d="M60,50 L50,70 L40,80 L40,110 L50,120 L50,200 L150,200 L150,120 L160,110 L160,80 L150,70 L140,50" 
+                              fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <path d="M60,70 L35,85 L35,115 L50,105" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <path d="M140,70 L165,85 L165,115 L150,105" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <ellipse cx="100" cy="30" rx="25" ry="35" fill="none" stroke="#2c2c2c" stroke-width="1"/>
+                        <path d="M75,60 Q75,50 100,50 Q125,50 125,60" fill="none" stroke="#2c2c2c" stroke-width="1" stroke-dasharray="2,2"/>
+                        <line x1="100" y1="80" x2="100" y2="200" stroke="#c9a961" stroke-width="0.5" stroke-dasharray="3,3"/>
+                        <text x="100" y="220" font-size="10" text-anchor="middle" fill="#666">FRENTE</text>
+                    </svg>`,
+                    back: `<svg viewBox="0 0 200 300" width="180" height="270">
+                        <path d="M60,50 L50,70 L40,80 L40,110 L50,120 L50,200 L150,200 L150,120 L160,110 L160,80 L150,70 L140,50" 
+                              fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <path d="M60,70 L35,85 L35,115 L50,105" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <path d="M140,70 L165,85 L165,115 L150,105" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <ellipse cx="100" cy="30" rx="25" ry="35" fill="none" stroke="#2c2c2c" stroke-width="1"/>
+                        <path d="M75,60 Q100,55 125,60" fill="none" stroke="#2c2c2c" stroke-width="1" stroke-dasharray="2,2"/>
+                        <line x1="100" y1="80" x2="100" y2="200" stroke="#c9a961" stroke-width="0.5" stroke-dasharray="3,3"/>
+                        <text x="100" y="220" font-size="10" text-anchor="middle" fill="#666">COSTAS</text>
+                    </svg>`,
+                    flat: `<svg viewBox="0 0 300 300" width="180" height="180">
+                        <rect x="75" y="80" width="150" height="120" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <path d="M75,80 L40,95 L40,125 L75,115" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <path d="M225,80 L260,95 L260,125 L225,115" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <line x1="150" y1="70" x2="150" y2="210" stroke="#c9a961" stroke-width="0.5" stroke-dasharray="3,3"/>
+                        <text x="150" y="230" font-size="10" text-anchor="middle" fill="#666">MOLDE PLANO</text>
+                    </svg>`
+                }
+            },
+            'saia-lapis': {
+                name: 'Saia Lápis',
+                specs: {
+                    comprimento: 'Joelho',
+                    tipo: 'Lápis',
+                    tecido: 'Alfaiataria',
+                    cintura: 'Alta',
+                    fenda: 'Costas',
+                    fechamento: 'Zíper lateral'
+                },
+                svg: {
+                    front: `<svg viewBox="0 0 200 300" width="180" height="270">
+                        <path d="M60,80 L58,100 L55,180 L60,250 L140,250 L145,180 L142,100 L140,80 Z" 
+                              fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <line x1="60" y1="80" x2="140" y2="80" stroke="#2c2c2c" stroke-width="2"/>
+                        <line x1="100" y1="80" x2="100" y2="250" stroke="#c9a961" stroke-width="0.5" stroke-dasharray="3,3"/>
+                        <text x="100" y="270" font-size="10" text-anchor="middle" fill="#666">FRENTE</text>
+                    </svg>`,
+                    back: `<svg viewBox="0 0 200 300" width="180" height="270">
+                        <path d="M60,80 L58,100 L55,180 L60,250 L140,250 L145,180 L142,100 L140,80 Z" 
+                              fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <line x1="60" y1="80" x2="140" y2="80" stroke="#2c2c2c" stroke-width="2"/>
+                        <line x1="100" y1="200" x2="100" y2="250" stroke="#d4a59a" stroke-width="2"/>
+                        <line x1="100" y1="80" x2="100" y2="250" stroke="#c9a961" stroke-width="0.5" stroke-dasharray="3,3"/>
+                        <text x="100" y="270" font-size="10" text-anchor="middle" fill="#666">COSTAS</text>
+                        <text x="110" y="225" font-size="8" fill="#666">FENDA</text>
+                    </svg>`,
+                    flat: `<svg viewBox="0 0 300 300" width="180" height="180">
+                        <path d="M80,80 L75,120 L70,200 L80,250 L220,250 L230,200 L225,120 L220,80 Z" 
+                              fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <line x1="80" y1="80" x2="220" y2="80" stroke="#2c2c2c" stroke-width="2"/>
+                        <line x1="150" y1="80" x2="150" y2="250" stroke="#c9a961" stroke-width="0.5" stroke-dasharray="3,3"/>
+                        <text x="150" y="275" font-size="10" text-anchor="middle" fill="#666">MOLDE PLANO</text>
+                    </svg>`
+                }
+            },
+            'calca-alfaiataria': {
+                name: 'Calça Alfaiataria',
+                specs: {
+                    comprimento: 'Longo',
+                    tipo: 'Alfaiataria',
+                    tecido: 'Alfaiataria',
+                    cintura: 'Alta',
+                    modelagem: 'Reta',
+                    fechamento: 'Zíper + botão'
+                },
+                svg: {
+                    front: `<svg viewBox="0 0 200 300" width="180" height="270">
+                        <path d="M70,50 L68,80 L65,120 L60,180 L60,270" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <path d="M130,50 L132,80 L135,120 L140,180 L140,270" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <path d="M60,180 L70,185 L100,180 L130,185 L140,180" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <line x1="70" y1="50" x2="130" y2="50" stroke="#2c2c2c" stroke-width="2"/>
+                        <line x1="60" y1="270" x2="70" y2="270" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <line x1="130" y1="270" x2="140" y2="270" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <line x1="100" y1="50" x2="100" y2="180" stroke="#c9a961" stroke-width="0.5" stroke-dasharray="3,3"/>
+                        <circle cx="85" cy="55" r="2" fill="#2c2c2c"/>
+                        <text x="100" y="290" font-size="10" text-anchor="middle" fill="#666">FRENTE</text>
+                    </svg>`,
+                    back: `<svg viewBox="0 0 200 300" width="180" height="270">
+                        <path d="M70,50 L68,80 L65,120 L60,180 L60,270" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <path d="M130,50 L132,80 L135,120 L140,180 L140,270" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <path d="M60,180 L70,185 L100,180 L130,185 L140,180" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <line x1="70" y1="50" x2="130" y2="50" stroke="#2c2c2c" stroke-width="2"/>
+                        <line x1="60" y1="270" x2="70" y2="270" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <line x1="130" y1="270" x2="140" y2="270" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <rect x="85" y="70" width="30" height="40" rx="5" fill="none" stroke="#2c2c2c" stroke-width="1" stroke-dasharray="2,2"/>
+                        <text x="100" y="95" font-size="8" text-anchor="middle" fill="#666">BOLSO</text>
+                        <line x1="100" y1="50" x2="100" y2="180" stroke="#c9a961" stroke-width="0.5" stroke-dasharray="3,3"/>
+                        <text x="100" y="290" font-size="10" text-anchor="middle" fill="#666">COSTAS</text>
+                    </svg>`,
+                    flat: `<svg viewBox="0 0 300 300" width="180" height="180">
+                        <path d="M90,50 L85,100 L80,150 L75,200 L75,270" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <path d="M210,50 L215,100 L220,150 L225,200 L225,270" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <path d="M75,200 L90,205 L150,200 L210,205 L225,200" fill="none" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <line x1="90" y1="50" x2="210" y2="50" stroke="#2c2c2c" stroke-width="2"/>
+                        <line x1="75" y1="270" x2="90" y2="270" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <line x1="210" y1="270" x2="225" y2="270" stroke="#2c2c2c" stroke-width="1.5"/>
+                        <text x="150" y="290" font-size="10" text-anchor="middle" fill="#666">MOLDE PLANO</text>
+                    </svg>`
+                }
+            }
+        };
+
+        // State management
+        let currentStep = 'criacao';
+        let selectedGarment = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEventListeners();
+        });
+
+        function initializeEventListeners() {
+            // Workflow steps
+            document.querySelectorAll('.workflow-step').forEach(step => {
+                step.addEventListener('click', function() {
+                    const stepName = this.dataset.step;
+                    changeWorkflowStep(stepName);
+                });
+            });
+
+            // Garment options
+            document.querySelectorAll('.garment-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const garmentType = this.dataset.garment;
+                    selectGarment(garmentType);
+                });
+            });
+
+            // Action buttons
+            document.getElementById('btnGenerate').addEventListener('click', generateTechnicalSketch);
+            document.getElementById('btnReset').addEventListener('click', resetCanvas);
+            document.getElementById('btnExport').addEventListener('click', exportSketch);
+        }
+
+        function changeWorkflowStep(stepName) {
+            currentStep = stepName;
+            
+            // Update active state
+            document.querySelectorAll('.workflow-step').forEach(step => {
+                step.classList.remove('active');
+            });
+            document.querySelector(`[data-step="${stepName}"]`).classList.add('active');
+
+            // You can add different behaviors for each step here
+            console.log('Changed to step:', stepName);
+        }
+
+        function selectGarment(garmentType) {
+            selectedGarment = garmentType;
+            
+            // Update selected state
+            document.querySelectorAll('.garment-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.querySelector(`[data-garment="${garmentType}"]`).classList.add('selected');
+
+            // Update canvas title
+            const garmentData = garmentTemplates[garmentType];
+            document.getElementById('canvasTitle').textContent = garmentData.name;
+            
+            // Enable generate button
+            document.getElementById('btnGenerate').disabled = false;
+        }
+
+        function generateTechnicalSketch() {
+            if (!selectedGarment) return;
+
+            const garmentData = garmentTemplates[selectedGarment];
+            
+            // Show loading
+            document.getElementById('placeholder').style.display = 'none';
+            document.getElementById('loading').classList.add('active');
+
+            // Simulate generation delay
+            setTimeout(() => {
+                document.getElementById('loading').classList.remove('active');
+                
+                // Show technical sketch
+                const sketchGrid = document.getElementById('sketchGrid');
+                sketchGrid.innerHTML = `
+                    <div class="sketch-view">
+                        <div class="sketch-view-title">Vista Frontal</div>
+                        <div class="sketch-svg">${garmentData.svg.front}</div>
+                    </div>
+                    <div class="sketch-view">
+                        <div class="sketch-view-title">Vista Traseira</div>
+                        <div class="sketch-svg">${garmentData.svg.back}</div>
+                    </div>
+                    <div class="sketch-view">
+                        <div class="sketch-view-title">Molde Plano</div>
+                        <div class="sketch-svg">${garmentData.svg.flat}</div>
+                    </div>
+                `;
+                
+                document.getElementById('technicalSketch').classList.add('active');
+
+                // Show specifications
+                const specsGrid = document.getElementById('specsGrid');
+                specsGrid.innerHTML = Object.entries(garmentData.specs).map(([key, value]) => `
+                    <div class="spec-item">
+                        <div class="spec-label">${key}</div>
+                        <div class="spec-value">${value}</div>
+                    </div>
+                `).join('');
+                
+                document.getElementById('specsPanel').style.display = 'block';
+                
+                // Show export button
+                document.getElementById('btnExport').style.display = 'inline-block';
+
+                // Move to engineering step
+                changeWorkflowStep('engenharia');
+            }, 1500);
+        }
+
+        function resetCanvas() {
+            selectedGarment = null;
+            
+            // Reset UI
+            document.querySelectorAll('.garment-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            document.getElementById('canvasTitle').textContent = 'Selecione uma Peça';
+            document.getElementById('placeholder').style.display = 'block';
+            document.getElementById('technicalSketch').classList.remove('active');
+            document.getElementById('specsPanel').style.display = 'none';
+            document.getElementById('btnExport').style.display = 'none';
+            
+            // Reset to creation step
+            changeWorkflowStep('criacao');
+        }
+
+        function exportSketch() {
+            if (!selectedGarment) return;
+            
+            const garmentData = garmentTemplates[selectedGarment];
+            alert(`Exportando croqui técnico: ${garmentData.name}\n\nFormatos disponíveis:\n• PDF\n• SVG\n• PNG\n• DXF (para CAD)`);
+            
+            // Move to production step
+            changeWorkflowStep('producao');
+        }
+    </script>
+</body>
+</html>

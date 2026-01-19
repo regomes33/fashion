@@ -1,0 +1,5 @@
+{
+  "name": "Fashion360 Studio",
+  "description": "A comprehensive fashion production management PWA featuring dashboards, kanban boards, costing calculators, and tech pack management.",
+  "requestFramePermissions": []
+}
